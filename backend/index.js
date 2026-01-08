@@ -18,7 +18,7 @@ app.use(cors({
   origin: [
     "http://localhost:5000",
     "http://localhost:5173",
-    "https://your-frontend.vercel.app"
+    "https://student-attendence-system2.netlify.app",
   ],
   credentials: true
 }));

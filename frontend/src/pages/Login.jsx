@@ -37,13 +37,15 @@ export default function Login() {
       login(res.data.token, res.data.user);
       console.log("LOGIN RESPONSE:", res.data);
       console.log("USER OBJECT:", res.data.user);
+      console.log("BASE URL =", import.meta.env.VITE_API_BASE_URL);
+
 
 
       if (rememberMe) {
         localStorage.setItem("rememberMe", "true");
       }
 
-      navigate("/"); // or "/dashboard"
+      navigate("/"); 
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -62,11 +64,8 @@ export default function Login() {
           <h1>Login</h1>
           <p>Access your account</p>
         </div>
-
-        {/* Error Message */}
         {error && <div className="error-message">{error}</div>}
 
-        {/* Login Form */}
         <form className="login-form" onSubmit={submitHandler}>
           {/* Email */}
           <div className="form-group">
