@@ -1,11 +1,15 @@
-import API from "../api/axios";
-import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
+import API from "../api/axios";
+import "./attendance-toggle.css";
 
 export default function AttendanceToggle({ student, refresh }) {
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
+  // 🔁 Toggle attendance
   const toggleAttendance = async () => {
+    if (loading || deleting) return;
+
     setLoading(true);
     try {
       await API.put(`/students/${student._id}/attendance`, {
@@ -19,53 +23,69 @@ export default function AttendanceToggle({ student, refresh }) {
     }
   };
 
-  return (
-    <button
-      onClick={toggleAttendance}
-      disabled={loading}
-      className={`
-        relative inline-flex items-center justify-center
-        min-w-30 px-6 py-3 rounded-xl
-        font-semibold text-white
-        transition-all duration-200
-        focus:outline-none focus:ring-2 focus:ring-offset-2
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${student.isPresent
-          ? 'bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:ring-green-500'
-          : 'bg-linear-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 focus:ring-red-500'
-        }
-        hover:shadow-lg active:scale-95
-      `}
-    >
-      {/* Status Indicator */}
-      <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${student.isPresent ? 'bg-green-400' : 'bg-red-400'} animate-pulse`}></div>
+  // ❌ Delete student
+  const deleteStudent = async (e) => {
+    e.stopPropagation(); // ⛔ prevent toggle click
 
-      {/* Content */}
-      {loading ? (
-        <>
-          <Loader2 className="w-5 h-5 animate-spin mr-2" />
-          <span>Updating...</span>
-        </>
-      ) : (
-        <>
-          {student.isPresent ? (
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${student.name}?`
+    );
+
+    if (!confirmDelete) return;
+
+    setDeleting(true);
+    try {
+      await API.delete(`/students/${student._id}`);
+      refresh();
+    } catch (error) {
+      console.error("Error deleting student:", error);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const status = student.isPresent ? "present" : "absent";
+
+  return (
+    <div className="attendance-card">
+      {/* Attendance Toggle Button */}
+      <button
+        onClick={toggleAttendance}
+        disabled={loading || deleting}
+        className={`attendance-toggle-button ${status}`}
+      >
+        {/* Status Indicator */}
+        <div className={`status-indicator ${status}`}></div>
+
+        {/* Content */}
+        <div className="button-content">
+          {loading ? (
             <>
-              <CheckCircle className="w-5 h-5 mr-2" />
-              <span>Present</span>
+              <div className="loading-spinner"></div>
+              <span>Updating...</span>
             </>
           ) : (
             <>
-              <XCircle className="w-5 h-5 mr-2" />
-              <span>Absent</span>
+              <span className="button-icon">
+                {student.isPresent ? "✓" : "✗"}
+              </span>
+              <span>{student.isPresent ? "Present" : "Absent"}</span>
             </>
           )}
-        </>
-      )}
+        </div>
 
-      {/* Click Hint */}
-      <span className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap text-xs text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">
-        Click to toggle
-      </span>
-    </button>
+        {/* Click Hint */}
+        <div className="click-hint">Click to toggle</div>
+      </button>
+
+      {/* Delete Button */}
+      <button
+        onClick={deleteStudent}
+        disabled={deleting || loading}
+        className="delete-student-button"
+      >
+        {deleting ? "Deleting..." : "Delete"}
+      </button>
+    </div>
   );
 }

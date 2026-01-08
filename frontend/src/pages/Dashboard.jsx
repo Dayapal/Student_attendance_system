@@ -4,7 +4,7 @@ import AddStudentForm from "../components/AddStudentForm";
 import StudentList from "../components/StudentList";
 import AttendanceSummary from "../components/AttendanceSummary";
 import { useAuth } from "../auth/AuthContext";
-import { RefreshCw, Loader2, Menu, X } from "lucide-react";
+import { RefreshCw, Loader2 } from "lucide-react";
 import "./dashboard.css";
 
 export default function Dashboard() {
@@ -13,7 +13,6 @@ export default function Dashboard() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [showAddStudent, setShowAddStudent] = useState(false);
 
@@ -49,6 +48,19 @@ export default function Dashboard() {
     }
   }, []);
 
+const formatName = (name) => {
+  if (!name) return "Teacher";
+
+  return name
+    .split(" ")
+    .map(
+      (word) =>
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(" ");
+};
+
+
   useEffect(() => {
     fetchStudents();
   }, [fetchStudents]);
@@ -59,18 +71,20 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-container">
-      {/* HEADER */}
+      {/* ================= HEADER ================= */}
       <header className="dashboard-header">
         <div className="header-content">
+          {/* LEFT */}
           <div className="header-left">
-            
-
             <div className="logo-text">
               <h1>Dashboard</h1>
-              <p>Student Attendance</p>
+              <p>
+                Welcome, <strong>{formatName(user?.name) || "Teacher"}</strong> 👋
+              </p>
             </div>
           </div>
 
+          {/* RIGHT */}
           <div className="header-right">
             <button
               onClick={() => fetchStudents(false)}
@@ -82,11 +96,11 @@ export default function Dashboard() {
 
             <div className="user-info">
               <div className="user-avatar">
-                {user?.name?.charAt(0) || "U"}
+                {user?.name?.charAt(0)?.toUpperCase() || "T"}
               </div>
               <div className="user-details">
-                <p className="user-name">{user?.name || "Admin"}</p>
-                <p className="user-role">{user?.role || "Teacher"}</p>
+                <p className="user-name">{formatName(user?.name) || "Teacher"}</p>
+                <p className="user-role">Teacher</p>
               </div>
             </div>
 
@@ -97,7 +111,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* MAIN */}
+      {/* ================= MAIN ================= */}
       <main className="main-content">
         {/* STATS */}
         <div className="stats-grid">
@@ -135,7 +149,7 @@ export default function Dashboard() {
 
         {!loading && !error && (
           <>
-            {/* ADD STUDENT HEADER */}
+            {/* SECTION HEADER */}
             <div className="section-header">
               <h2>Students</h2>
               <p>Manage student records</p>
@@ -154,7 +168,7 @@ export default function Dashboard() {
         )}
       </main>
 
-      {/* ADD STUDENT MODAL */}
+      {/* ================= MODAL ================= */}
       {showAddStudent && (
         <>
           <div

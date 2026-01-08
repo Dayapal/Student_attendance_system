@@ -27,20 +27,27 @@ export default function Login() {
 
     try {
       setLoading(true);
-      const res = await API.post("/auth/login", { email, password });
-      login(res.data.token);
-      
+
+      const res = await API.post("/auth/login", {
+        email,
+        password,
+      });
+
+      // ✅ THIS IS THE KEY FIX
+      login(res.data.token, res.data.user);
+      console.log("LOGIN RESPONSE:", res.data);
+      console.log("USER OBJECT:", res.data.user);
+
+
       if (rememberMe) {
         localStorage.setItem("rememberMe", "true");
       }
-      
-      setTimeout(() => {
-        navigate("/");
-      }, 500);
+
+      navigate("/"); // or "/dashboard"
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Invalid credentials. Please check your email and password."
+        "Invalid credentials. Please check your email and password."
       );
     } finally {
       setLoading(false);
@@ -57,15 +64,11 @@ export default function Login() {
         </div>
 
         {/* Error Message */}
-        {error && (
-          <div className="error-message">
-            {error}
-          </div>
-        )}
+        {error && <div className="error-message">{error}</div>}
 
         {/* Login Form */}
         <form className="login-form" onSubmit={submitHandler}>
-          {/* Email Input */}
+          {/* Email */}
           <div className="form-group">
             <label htmlFor="email">Email Address</label>
             <div className="input-group">
@@ -80,7 +83,7 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Password Input */}
+          {/* Password */}
           <div className="form-group">
             <label htmlFor="password">Password</label>
             <div className="input-group">
@@ -113,12 +116,8 @@ export default function Login() {
             <label htmlFor="remember-me">Remember me</label>
           </div>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="submit-button"
-            disabled={loading}
-          >
+          {/* Submit */}
+          <button type="submit" className="submit-button" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 className="spinner" size={20} />

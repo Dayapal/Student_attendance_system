@@ -7,22 +7,35 @@ export default function AddStudentForm({ refresh }) {
   const [rollNo, setRollNo] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const submitHandler = async (e) => {
     e.preventDefault();
     setLoading(true);
     setSuccess(false);
-    
+    setError("");
+
     try {
       await API.post("/students", { name, rollNo });
+
       setName("");
       setRollNo("");
       setSuccess(true);
       refresh();
-      
+
       setTimeout(() => setSuccess(false), 2000);
-    } catch (error) {
-      console.error("Error adding student:", error);
+    } catch (err) {
+      if (
+        err.response &&
+        err.response.status === 400 &&
+        err.response.data.message === "Roll No already exists"
+      ) {
+        setError("This roll number already exists.");
+      } else if (err.response?.status === 401) {
+        setError("Session expired. Please login again.");
+      } else {
+        setError("Failed to add student. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -40,7 +53,7 @@ export default function AddStudentForm({ refresh }) {
         {/* Form */}
         <form onSubmit={submitHandler}>
           <div className="form-fields">
-            {/* Student Name Input */}
+            {/* Student Name */}
             <div className="form-field">
               <label htmlFor="name">Student Name</label>
               <div className="input-group">
@@ -56,7 +69,7 @@ export default function AddStudentForm({ refresh }) {
               </div>
             </div>
 
-            {/* Roll Number Input */}
+            {/* Roll Number */}
             <div className="form-field">
               <label htmlFor="rollNo">Roll Number</label>
               <div className="input-group">
@@ -73,11 +86,20 @@ export default function AddStudentForm({ refresh }) {
             </div>
           </div>
 
-          {/* Success Message */}
+          {/* ❌ Error Message */}
+          {error && (
+            <div className="error-message">
+              ⚠️ {error}
+            </div>
+          )}
+
+          {/* ✅ Success Message */}
           {success && (
             <div className="success-message">
               <div className="success-dot"></div>
-              <div className="success-text">Student added successfully!</div>
+              <div className="success-text">
+                Student added successfully!
+              </div>
             </div>
           )}
 
@@ -101,7 +123,7 @@ export default function AddStudentForm({ refresh }) {
           </button>
         </form>
 
-        {/* Form Tips */}
+        {/* Tips */}
         <div className="form-tips">
           <p>Fill in all required fields to add a new student</p>
         </div>
